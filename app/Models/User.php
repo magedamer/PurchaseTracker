@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Spatie\Permission\Traits\HasRoles;
+
+class User extends Authenticatable
+{
+    use HasFactory, Notifiable, HasRoles;
+
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'is_active',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected $casts = [
+        'email_verified_at' => 'datetime',
+        'is_active' => 'boolean',
+    ];
+
+    // Check if user is admin
+    public function isAdmin()
+    {
+        return $this->hasRole('admin');
+    }
+
+    // Get user's purchases
+    public function purchases()
+    {
+        return $this->hasMany(Purchase::class);
+    }
+
+    // Get user's budgets
+    public function budgets()
+    {
+        return $this->hasMany(MonthlyBudget::class);
+    }
+}
